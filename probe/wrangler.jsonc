@@ -1,8 +1,0 @@
-{
-  "name": "tw-plate-pay-probe",
-  "main": "worker.ts",
-  // 2024-09-02 之後 fetch 才會使用網址裡的自訂連接埠（新竹市 5443、臺中 8081 需要）
-  "compatibility_date": "2025-09-01",
-  "compatibility_flags": ["allow_custom_ports"],
-  "workers_dev": true
-}
