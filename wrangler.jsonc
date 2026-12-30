@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tw-plate-pay",
+  "main": "worker/index.ts",
+  // 2024-09-02 之後 fetch 才會使用網址裡的自訂連接埠（新竹市 5443、臺中 8081 需要）
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  // 請求網址含車號，所以不開啟請求記錄
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "CITY_LIMITER", "class_name": "CityLimiter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CityLimiter"] }],
+  // 每個 IP 每分鐘 60 次；一次完整查詢 = 21 次請求
+  "ratelimits": [{ "name": "IP_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }]
+}

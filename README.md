@@ -16,7 +16,7 @@
 瀏覽器（React + Vite + TS）
    │  /api/paybill/:cityId?plate=ABC-1234&type=C
    ▼
-後端（Hono on Node，server/）
+後端（Hono；Cloudflare Workers：worker/，Node：server/）
    │  每個縣市各一條佇列，間隔 ≥ 1.1 秒；成功結果快取 60 秒
    ▼
 各縣市「全國路邊停車費查詢 API」 …/Parking/PayBill/CarID/{CarID}/CarType/{CarType}
@@ -28,7 +28,10 @@
 |---|---|
 | `shared/cities.ts` | 21 縣市端點設定 |
 | `shared/plate.ts` | 車號正規化與驗證、車種代碼 |
-| `server/paybill.ts` | 呼叫縣市 API、限速、解析回應 |
+| `shared/cityApi.ts` | 呼叫縣市 API、重試、解析回應（兩種後端共用） |
+| `worker/` | Cloudflare Workers 後端 |
+| `server/` | Node 後端（本機開發、Render、Cloud Run） |
+| `server/paybill.ts` | Node 版的限速與快取 |
 | `server/fixtures.ts` | 開發用假資料 |
 | `src/` | 前端頁面 |
 
@@ -54,6 +57,17 @@ NODE_ENV=production PORT=8080 npm start
 
 production 模式由同一個 Node 程式提供 `dist/` 靜態檔與 `/api`。
 （Windows PowerShell 請改用 `$env:NODE_ENV="production"; npm start`）
+
+### 部署到 Cloudflare Workers
+
+設定在 [`wrangler.jsonc`](wrangler.jsonc)，前端與 `/api` 一起部署。
+
+- **從 GitHub 自動部署**：Workers 專案名稱 `tw-plate-pay`，Build command `npm run build`，Deploy command `npx wrangler deploy`
+- **從本機部署**：`npx wrangler login` 後執行 `npm run deploy`；本機試跑用 `npm run dev:worker`
+
+限速：每個縣市一個 Durable Object 發號碼牌，間隔 1.2 秒；每個 IP 每分鐘 60 次。成功結果只在記憶體快取 60 秒。
+
+> 實測（2026/12，`probe/`，單次）：從台北機房（TPE）連得到 17 個縣市。桃園、新竹市、宜蘭逾時，臺東回 HTTP 530。
 
 ### 部署到 Render（免費）
 
