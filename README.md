@@ -62,7 +62,7 @@ production 模式由同一個 Node 程式提供 `dist/` 靜態檔與 `/api`。
 
 設定在 [`wrangler.jsonc`](wrangler.jsonc)，前端與 `/api` 一起部署。
 
-- **從 GitHub 自動部署**：Workers 專案名稱 `tw-plate-pay`，Build command `npm run build`，Deploy command `npx wrangler deploy`
+- **從 GitHub 自動部署**：Workers 專案名稱 `tw-plate-pay`，Build command `npm run build`，Deploy command `npx wrangler deploy`，production branch `main`。推送到 `main` 就會自動部署正式網站
 - **從本機部署**：`npx wrangler login` 後執行 `npm run deploy`；本機試跑用 `npm run dev:worker`
 
 限速：每個縣市一個 Durable Object 發號碼牌，間隔 1.2 秒；每個 IP 每分鐘 60 次。成功結果只在記憶體快取 60 秒。
